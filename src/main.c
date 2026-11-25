@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <sys/types.h>
 #include <dirent.h>
-
+#include <string.h>
 
 int main (int argc, char **argv) {
 	if (argc < 2){
@@ -13,6 +13,9 @@ int main (int argc, char **argv) {
 	else {
 		DIR *booksFolder;
 		struct dirent *dirPosition;
+		size_t fileNameLen;
+		size_t extLen = strlen(".epub");
+		size_t fileExtLen;
 
 		if((booksFolder = opendir(argv[1])) == NULL) {
 			fprintf(stderr, "Couldnt open %s", argv[1]);
@@ -20,7 +23,9 @@ int main (int argc, char **argv) {
 		
 		while ((dirPosition = readdir(booksFolder)) != NULL) {
 			printf("%s\n",dirPosition->d_name);
-			dirPosition++;
+			fileNameLen = strlen(dirPosition->d_name);
+			fileExtLen =   
+			printf("%zu\n", titleTypeLen);
 		}
 		closedir(booksFolder);
 	}
