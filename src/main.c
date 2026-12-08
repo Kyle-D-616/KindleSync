@@ -4,30 +4,38 @@
 #include <string.h>
 
 int main (int argc, char **argv) {
+	//check args passed to make sure we are using the call right
 	if (argc < 2){
 		fprintf(stderr, "Error: Missing arguments.\n   Usage: %s <booksfolder>\n", argv[0]);
+		return 1;
 	}
-	else if (argc > 2){
-		fprintf(stderr,"Error: Too many argumetns.\n   Did you wrap you'r path in quotes?\n");
+	if (argc > 2){
+		fprintf(stderr,"Error: Too many arguments.\n   Did you wrap your path in quotes?\n");
+		return 1;
 	}
-	else {
-		DIR *booksFolder;
-		struct dirent *dirPosition;
-		size_t fileNameLen;
-		size_t extLen = strlen(".epub");
-		size_t fileExtLen;
 
-		if((booksFolder = opendir(argv[1])) == NULL) {
-			fprintf(stderr, "Couldnt open %s", argv[1]);
-		}
-		
-		while ((dirPosition = readdir(booksFolder)) != NULL) {
-			printf("%s\n",dirPosition->d_name);
-			fileNameLen = strlen(dirPosition->d_name);
-			fileExtLen =   
-			printf("%zu\n", titleTypeLen);
-		}
-		closedir(booksFolder);
+	DIR *booksFolder;
+	struct dirent *entry;
+	size_t fileNameLen;
+	size_t extLen = strlen(".epub");
+	const char *extStart = entry->d_name + (fileNameLen - extLen);
+	
+	//checking to make sure its not empty
+	if((booksFolder = opendir(argv[1])) == NULL) {
+		perror(argv[1]);
+		return 1;
 	}
+	
+	//while the entry is not empty we loop through the folder, get the file extention and compare it to make sure its an epub
+	while ((entry = readdir(booksFolder)) != NULL) {
+		fileNameLen = strlen(entry->d_name);
+		if (fileNameLen < extLen) continue;
+		
+		if (strcmp(extStart, ".epub") ==0) {
+			printf("%s/%s\n", argv[1], entry->d_name);
+		}
+	}
+	closedir(booksFolder);
+	
 	return 0;
 }
