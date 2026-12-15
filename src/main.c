@@ -18,7 +18,6 @@ int main (int argc, char **argv) {
 	struct dirent *entry;
 	size_t fileNameLen;
 	size_t extLen = strlen(".epub");
-	const char *extStart = entry->d_name + (fileNameLen - extLen);
 	
 	//checking to make sure its not empty
 	if((booksFolder = opendir(argv[1])) == NULL) {
@@ -31,8 +30,9 @@ int main (int argc, char **argv) {
 		fileNameLen = strlen(entry->d_name);
 		if (fileNameLen < extLen) continue;
 		
+		const char *extStart = entry->d_name + (fileNameLen - extLen);
 		if (strcmp(extStart, ".epub") ==0) {
-			printf("%s/%s\n", argv[1], entry->d_name);
+			snprintf("%s/%s\n", argv[1], entry->d_name);
 		}
 	}
 	closedir(booksFolder);
