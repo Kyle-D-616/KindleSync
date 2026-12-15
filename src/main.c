@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <dirent.h>
 #include <string.h>
+#include <limits.h>
 
 int main (int argc, char **argv) {
 	//check args passed to make sure we are using the call right
@@ -18,8 +19,9 @@ int main (int argc, char **argv) {
 	struct dirent *entry;
 	size_t fileNameLen;
 	size_t extLen = strlen(".epub");
-	
-	//checking to make sure its not empty
+	char fullPath[PATH_MAX];
+
+	//checking to make sure the folder is open
 	if((booksFolder = opendir(argv[1])) == NULL) {
 		perror(argv[1]);
 		return 1;
@@ -32,7 +34,15 @@ int main (int argc, char **argv) {
 		
 		const char *extStart = entry->d_name + (fileNameLen - extLen);
 		if (strcmp(extStart, ".epub") ==0) {
-			snprintf("%s/%s\n", argv[1], entry->d_name);
+			int pathLen = snprintf(fullPath, sizeof fullPath, "%s/%s\n", argv[1], entry->d_name);
+			if (pathLen < 0 ||(size_t)pathLen>=sizeof fullPath) {
+				fprintf(stderr, "Path too long: %s/%s", argv[1], entry->d_name);
+				continue;
+			}
+			printf("%s\n",fullPath);
+
+		fopen(const char 
+
 		}
 	}
 	closedir(booksFolder);

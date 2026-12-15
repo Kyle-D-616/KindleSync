@@ -85,7 +85,7 @@ Take a path as `argv[1]`, print the full path of every `.epub` in it.
 - [x] Check `argc` before touching `argv[1]`
 - [x] `opendir` / `readdir` / `closedir`
 - [x] Check the name ends in `.epub`
-- [ ] Build full path with `snprintf`
+- [x] Build full path with `snprintf`
 
 Learn: strings as char arrays, null terminator, pointer arithmetic.
 Man: `opendir(3)`, `readdir(3)`, `snprintf(3)`, `strlen(3)`
