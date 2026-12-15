@@ -19,7 +19,7 @@ int main (int argc, char **argv) {
 	struct dirent *entry;
 	size_t fileNameLen;
 	size_t extLen = strlen(".epub");
-	char fullPath[PATH_MAX];
+	const char *logPath = "./sent.log";
 
 	//checking to make sure the folder is open
 	if((booksFolder = opendir(argv[1])) == NULL) {
@@ -40,8 +40,8 @@ int main (int argc, char **argv) {
 				continue;
 			}
 			printf("%s\n",fullPath);
-
-		fopen(const char 
+		
+		stat(logPath)
 
 		}
 	}

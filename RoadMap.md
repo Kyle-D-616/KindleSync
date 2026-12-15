@@ -90,32 +90,32 @@ Take a path as `argv[1]`, print the full path of every `.epub` in it.
 Learn: strings as char arrays, null terminator, pointer arithmetic.
 Man: `opendir(3)`, `readdir(3)`, `snprintf(3)`, `strlen(3)`
 
-### 2. DRM check (parse the zip by hand)
-An EPUB is a zip. Read its file list and flag any containing:
-`META-INF/rights.xml` (Adobe), `META-INF/sinf.xml` (Apple),
-`META-INF/license.lcpl` (Readium LCP).
-`encryption.xml` alone is NOT DRM (font obfuscation).
-
-- [ ] `fopen` in binary mode, `fseek`/`ftell` to get file size
-- [ ] Find End of Central Directory record (signature `0x06054b50`)
-      near the end of the file
-- [ ] Read central directory offset + entry count from it
-- [ ] Walk central directory entries (signature `0x02014b50`),
-      read each filename
-- [ ] First `malloc`/`free` — buffer for the file data
-
-Learn: binary I/O, little-endian, structs, heap memory.
-Ref: PKWARE APPNOTE.TXT (the zip spec), sections on central directory.
-Man: `fopen(3)`, `fread(3)`, `fseek(3)`, `malloc(3)`
+### 2. DRM check (skipped)
+Not doing this. Every EPUB gets sent. A book Amazon rejects is still
+logged as handled, so it is never retried.
 
 ### 3. Sent log
 Plain text file, one sent path per line. Skip anything already in it.
+Whole-file approach: read the log into memory, then search it.
 
-- [ ] Read whole file into memory, search lines
-- [ ] Append new path after a successful send
-- [ ] Decide where it lives (`~/.local/state/kindlesync/sent.log`)
+- [ ] Hardcode the log path as `./sent.log` while building this
+- [ ] `stat` the log to get its size; failure means no log yet
+- [ ] `malloc` a buffer of size + 1 (the extra byte is for the terminator)
+- [ ] `fopen` in `"r"` mode, `fread` into the buffer, `fclose`
+- [ ] Put `'\0'` at the end of the buffer
+- [ ] `strstr` for the path, then confirm it's a whole line: it starts at
+      the buffer start or right after a `\n`, and ends at a `\n` or the
+      end of the buffer
+- [ ] `free` the buffer
+- [ ] Append the path after a successful send: `fopen` in `"a"` mode,
+      `fprintf(log, "%s\n", fullPath)`, `fclose`
+- [ ] Move the log to `~/.local/state/kindlesync/sent.log`: build the path
+      from `getenv("HOME")` with `snprintf`, create the directory with
+      `mkdir` if it's missing
 
-Learn: file reading/appending, string searching.
+Learn: file reading/appending, heap memory, string searching.
+Man: `stat(2)`, `fopen(3)`, `fread(3)`, `fclose(3)`, `malloc(3)`,
+`free(3)`, `strstr(3)`, `fprintf(3)`, `getenv(3)`, `mkdir(2)`
 
 ### 4. Build the email
 Headers + MIME multipart body + base64-encoded EPUB.
